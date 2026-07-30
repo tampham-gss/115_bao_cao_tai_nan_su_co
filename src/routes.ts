@@ -3,5 +3,5 @@ export const ROUTES = {
 } as const;
 
 export const ROUTE_TITLES: Record<string, string> = {
-  [ROUTES.accidentReport]: "Báo cáo tai nạn, sự cố",
+  [ROUTES.accidentReport]: "Báo cáo tai nạn, sự cố xe",
 };
