@@ -11,102 +11,18 @@ type TargetComparisonSectionProps = {
   report: AccidentReport;
 };
 
-type MetricRow = {
-  label: string;
-  target: number;
-  actual: number;
-  format: (value: number) => string;
-  align: "left" | "center" | "right";
-};
-
-function MetricTable({
-  title,
-  subtitle,
-  rows,
-}: {
-  title: string;
-  subtitle?: string;
-  rows: MetricRow[];
-}) {
-  return (
-    <div className="overflow-x-auto rounded-md border border-gray-200">
-      <div className="border-b border-gray-200 bg-gray-50 px-3 py-2">
-        <p className="text-xs font-semibold text-gray-700">{title}</p>
-        {subtitle ? <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p> : null}
-      </div>
-      <table className="min-w-full border-collapse text-sm">
-        <thead>
-          <tr className="bg-gray-50 text-xs font-semibold text-gray-700">
-            <th className="border border-gray-200 px-3 py-2 text-left">Chỉ tiêu</th>
-            <th className="border border-gray-200 bg-violet-50 px-3 py-2 text-center">Target</th>
-            <th className="border border-gray-200 bg-sky-50 px-3 py-2 text-center">Thực tế</th>
-            <th className="border border-gray-200 px-3 py-2 text-center">% so target</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const pct = calcTargetAchievement(row.actual, row.target);
-            return (
-              <tr key={row.label}>
-                <td className="border border-gray-200 px-3 py-2 font-medium">{row.label}</td>
-                <td
-                  className={cn(
-                    "border border-gray-200 px-3 py-2 tabular-nums",
-                    row.align === "right" ? "text-right" : "text-center"
-                  )}
-                >
-                  {row.format(row.target)}
-                </td>
-                <td
-                  className={cn(
-                    "border border-gray-200 px-3 py-2 tabular-nums",
-                    row.align === "right" ? "text-right" : "text-center"
-                  )}
-                >
-                  {row.format(row.actual)}
-                </td>
-                <td className="border border-gray-200 px-3 py-2 text-center">
-                  <ComparisonBadge label="" percent={pct !== null ? pct - 100 : null} invertColors />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 export default function TargetComparisonSection({ report }: TargetComparisonSectionProps) {
-  const { summary, fleetTargets, currentMonthTarget, month, year, yoyMonthlyTrend } = report;
+  const { fleetTargets, month, year, yoyMonthlyTrend } = report;
 
-  const currentMonthRows: MetricRow[] = [
-    {
-      label: "Số vụ",
-      target: currentMonthTarget.cases,
-      actual: summary.cases,
-      format: formatNumber,
-      align: "center",
-    },
-    {
-      label: "Số tiền",
-      target: currentMonthTarget.amount,
-      actual: summary.amount,
-      format: formatCurrency,
-      align: "right",
-    },
-    {
-      label: "Ngày dừng",
-      target: currentMonthTarget.stopDays,
-      actual: summary.stopDays,
-      format: formatNumber,
-      align: "center",
-    },
-  ];
+  const lastActualMonth = yoyMonthlyTrend.reduce((last, point, index) => {
+    const { cases, amount, stopDays } = point.current;
+    if (cases > 0 || amount > 0 || stopDays > 0) return index + 1;
+    return last;
+  }, 0);
 
-  const monthlyRows = fleetTargets.monthly.map((target, index) => {
+  const monthlyRows = fleetTargets.monthly.slice(0, month).map((target, index) => {
     const monthNumber = index + 1;
-    const actual = monthNumber <= month ? yoyMonthlyTrend[index]?.current : null;
+    const actual = monthNumber <= lastActualMonth ? yoyMonthlyTrend[index]?.current ?? null : null;
     return {
       monthNumber,
       monthLabel: MONTH_LABELS[index],
@@ -126,16 +42,14 @@ export default function TargetComparisonSection({ report }: TargetComparisonSect
         </p>
       </div>
 
-      <MetricTable
-        title={`Tháng ${month}/${year}`}
-        subtitle="So sánh target và thực tế của tháng hiện tại"
-        rows={currentMonthRows}
-      />
-
       <div className="overflow-x-auto rounded-md border border-gray-200">
         <div className="border-b border-gray-200 bg-gray-50 px-3 py-2">
           <p className="text-xs font-semibold text-gray-700">Target và thực tế theo tháng — năm {year}</p>
-          <p className="mt-0.5 text-xs text-gray-500">Dữ liệu thực tế hiển thị đến tháng {month}</p>
+          <p className="mt-0.5 text-xs text-gray-500">
+            {lastActualMonth > 0
+              ? `Dữ liệu thực tế hiển thị đến tháng ${lastActualMonth}`
+              : "Chưa có dữ liệu thực tế trong năm"}
+          </p>
         </div>
         <table className="min-w-full border-collapse text-sm">
           <thead>
@@ -181,21 +95,21 @@ export default function TargetComparisonSection({ report }: TargetComparisonSect
                   </td>
                   <td className="border border-gray-200 px-2 py-1.5 text-center">
                     {casesPct !== null ? (
-                      <ComparisonBadge label="" percent={casesPct - 100} invertColors />
+                      <ComparisonBadge label="" percent={casesPct - 100} />
                     ) : (
                       "—"
                     )}
                   </td>
                   <td className="border border-gray-200 px-2 py-1.5 text-center">
                     {amountPct !== null ? (
-                      <ComparisonBadge label="" percent={amountPct - 100} invertColors />
+                      <ComparisonBadge label="" percent={amountPct - 100} />
                     ) : (
                       "—"
                     )}
                   </td>
                   <td className="border border-gray-200 px-2 py-1.5 text-center">
                     {stopDaysPct !== null ? (
-                      <ComparisonBadge label="" percent={stopDaysPct - 100} invertColors />
+                      <ComparisonBadge label="" percent={stopDaysPct - 100} />
                     ) : (
                       "—"
                     )}

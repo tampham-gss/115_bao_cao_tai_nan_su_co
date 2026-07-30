@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { LuAmbulance, LuCircleDollarSign, LuSkull, LuTruck } from "react-icons/lu";
 
-import { formatMillionVnd, formatNumber, getAccidentReport } from "../data/accidentReportMockData";
+import { formatCurrency, formatNumber, getAccidentReport } from "../data/accidentReportMockData";
 import { useReportFilter } from "../context/ReportFilterContext";
 import AccidentReportView from "../components/AccidentReportView";
 
@@ -34,7 +34,7 @@ export default function AccidentReportPage() {
       {
         key: "amount",
         label: "Chi phí",
-        value: formatMillionVnd(summary.amount),
+        value: `${formatCurrency(summary.amount)} đ`,
         icon: LuCircleDollarSign,
         iconClass: "text-gray-800",
         valueClass: "text-base",
