@@ -92,11 +92,11 @@ export default function AccidentReportSection({ report }: AccidentReportSectionP
     () =>
       buildStackedBarChartOption({
         title: `Tình hình tai nạn, sự cố giao thông tới tháng ${report.month} năm ${report.year}`,
-        categories: [...MONTH_SHORT_LABELS],
+        categories: MONTH_SHORT_LABELS.slice(0, report.month),
         series: report.monthlyByArea.map((area) => ({
           id: area.areaId,
           name: area.label,
-          data: area.monthly,
+          data: area.monthly.slice(0, report.month),
           color: area.color,
         })),
       }),
@@ -148,7 +148,7 @@ export default function AccidentReportSection({ report }: AccidentReportSectionP
               <thead>
                 <tr className="bg-gray-50 text-xs font-semibold text-gray-700">
                   <th className="border border-gray-200 px-3 py-2 text-left">Khu vực</th>
-                  {MONTH_SHORT_LABELS.map((m) => (
+                  {MONTH_SHORT_LABELS.slice(0, report.month).map((m) => (
                     <th key={m} className="border border-gray-200 px-2 py-2 text-center">{m}</th>
                   ))}
                 </tr>
@@ -162,7 +162,7 @@ export default function AccidentReportSection({ report }: AccidentReportSectionP
                         {area.label}
                       </span>
                     </td>
-                    {area.monthly.map((value, index) => (
+                    {area.monthly.slice(0, report.month).map((value, index) => (
                       <td key={index} className="border border-gray-200 px-2 py-2 text-center tabular-nums">{formatNumber(value)}</td>
                     ))}
                   </tr>
